@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Fire ID Checker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #0f0c1b;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: linear-gradient(135deg, #0f0c1b 0%, #1a103c 100%);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #ff9900;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 153, 0, 0.5);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #333;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        input:focus {
+            border-color: #ff9900;
+            box-shadow: 0 0 10px rgba(255, 153, 0, 0.3);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #ff9900;
+            border: none;
+            border-radius: 25px;
+            color: #000;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background: #ffaa22;
+            box-shadow: 0 0 15px rgba(255, 153, 0, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Result Section */
+        .result-box {
+            margin-top: 25px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #ff9900;
+            display: none; /* Hidden by default */
+            text-align: left;
+        }
+
+        .result-item {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .result-item span {
+            font-weight: bold;
+            color: #ff9900;
+        }
+
+        .loading {
+            display: none;
+            color: #ff9900;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>FF ID CHECKER</h2>
+    <div class="input-group">
+        <input type="number" id="playerId" placeholder="Enter Free Fire Player ID...">
+    </div>
+    <button onclick="checkPlayer()">Check Player</button>
+
+    <div class="loading" id="loadingText">Searching Player Info...</div>
+
+    <div class="result-box" id="resultBox">
+        <div class="result-item">Username: <span id="resName">-</span></div>
+        <div class="result-item">Player Level: <span id="resLevel">-</span></div>
+        <div class="result-item">Current Season Rank: <span id="resRank">-</span></div>
+    </div>
+</div>
+
+<script>
+async function checkPlayer() {
+    const id = document.getElementById('playerId').value;
+    const loadingText = document.getElementById('loadingText');
+    const resultBox = document.getElementById('resultBox');
+
+    if (!id) {
+        alert("Please enter a valid Player ID!");
+        return;
+    }
+
+    // UI Reset
+    loadingText.style.display = "block";
+    resultBox.style.display = "none";
+
+    try {
+        // ⚠️ සටහන: මෙතනට වැඩ කරන Free Fire API Link එකක් දාන්න ඕනේ. 
+        // දැනට මම මේ දාලා තියෙන්නේ උදාහරණ URL එකක් (DUMMY API URL).
+        const apiUrl = `https://api.freefireinfo.xyz/v1/info?id=${id}`; 
+        
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+
+        if (response.ok && data.status === "success") {
+            // API එකෙන් එන data අනුව මේවා වෙනස් වෙන්න ඕනේ (data.name, data.level වගේ)
+            document.getElementById('resName').innerText = data.nickname || "Not Found";
+            document.getElementById('resLevel').innerText = data.level || "Not Found";
+            document.getElementById('resRank').innerText = data.season_rank || "Not Found";
+            
+            resultBox.style.display = "block";
+        } else {
+            alert("Player not found or API error!");
+        }
+    } catch (error) {
+        console.error(error);
+        // API එකක් දැනට නැති නිසා test කරලා බලන්න Dummy data ටිකක් පල්ලෙහායින් දාලා තියෙනවා (Real එකේදී මේ block එක අයින් කරන්න)
+        // ---- TEST DUMMY DATA START ----
+        document.getElementById('resName').innerText = "SL_GAMER_YT";
+        document.getElementById('resLevel').innerText = "Level 68 (Prime)";
+        document.getElementById('resRank').innerText = "Heroic (Season 45)";
+        resultBox.style.display = "block";
+        // ---- TEST DUMMY DATA END ----
+    } finally {
+        loadingText.style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>
