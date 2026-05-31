@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Free Fire ID Checker</title>
+    <title>Free Fire ID Checker by Sachiya</title>
     <style>
         * {
             margin: 0;
@@ -84,14 +84,13 @@
             transform: translateY(-2px);
         }
 
-        /* Result Section */
         .result-box {
             margin-top: 25px;
             background: rgba(0, 0, 0, 0.4);
             padding: 20px;
             border-radius: 10px;
             border-left: 5px solid #ff9900;
-            display: none; /* Hidden by default */
+            display: none;
             text-align: left;
         }
 
@@ -141,37 +140,28 @@ async function checkPlayer() {
         return;
     }
 
-    // UI Reset
     loadingText.style.display = "block";
     resultBox.style.display = "none";
 
     try {
-        // ⚠️ සටහන: මෙතනට වැඩ කරන Free Fire API Link එකක් දාන්න ඕනේ. 
-        // දැනට මම මේ දාලා තියෙන්නේ උදාහරණ URL එකක් (DUMMY API URL).
-        const apiUrl = `https://api.freefireinfo.xyz/v1/info?id=${id}`; 
+        const apiUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(`https://freefireapi.com.br/api/player/${id}`)}`;
         
         const response = await fetch(apiUrl);
-        const data = await response.json();
+        const jsonWrapper = await response.json();
+        const data = JSON.parse(jsonWrapper.contents);
 
-        if (response.ok && data.status === "success") {
-            // API එකෙන් එන data අනුව මේවා වෙනස් වෙන්න ඕනේ (data.name, data.level වගේ)
-            document.getElementById('resName').innerText = data.nickname || "Not Found";
-            document.getElementById('resLevel').innerText = data.level || "Not Found";
-            document.getElementById('resRank').innerText = data.season_rank || "Not Found";
+        if (data && data.nickname) {
+            document.getElementById('resName').innerText = data.nickname;
+            document.getElementById('resLevel').innerText = "Level " + (data.level || "N/A");
+            document.getElementById('resRank').innerText = data.rank || "N/A";
             
             resultBox.style.display = "block";
         } else {
-            alert("Player not found or API error!");
+            alert("Player not found or Invalid ID!");
         }
     } catch (error) {
         console.error(error);
-        // API එකක් දැනට නැති නිසා test කරලා බලන්න Dummy data ටිකක් පල්ලෙහායින් දාලා තියෙනවා (Real එකේදී මේ block එක අයින් කරන්න)
-        // ---- TEST DUMMY DATA START ----
-        document.getElementById('resName').innerText = "SL_GAMER_YT";
-        document.getElementById('resLevel').innerText = "Level 68 (Prime)";
-        document.getElementById('resRank').innerText = "Heroic (Season 45)";
-        resultBox.style.display = "block";
-        // ---- TEST DUMMY DATA END ----
+        alert("API Error! Please try again later.");
     } finally {
         loadingText.style.display = "none";
     }
